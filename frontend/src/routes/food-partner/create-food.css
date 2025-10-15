@@ -1,0 +1,135 @@
+@import '../../styles/vars.css';
+
+:root {
+  /* local spacing scale */
+  --cf-gap: 12px;
+}
+
+.create-food-root {
+  max-width: var(--max-width);
+  margin: 28px auto 16px auto; /* add extra gap from top */
+  padding: 18px;
+  box-sizing: border-box;
+  background: transparent; /* remove background color */
+  border-radius: calc(var(--radius) + 4px);
+  color: var(--text);
+  box-shadow: 0 6px 18px rgba(2,6,23,0.06);
+}
+
+.cf-title {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cf-title svg { width: 18px; height: 18px; display: block; }
+
+.cf-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cf-gap);
+}
+
+.cf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cf-label {
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cf-label svg { width: 16px; height: 16px; display: block; flex-shrink: 0; }
+
+.cf-input,
+.cf-textarea {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(2,6,23,0.06);
+  background: rgba(255,255,255,0.6);
+  color: var(--text);
+  font-size: 15px;
+  outline: none;
+}
+
+.cf-input[type="file"] { display: inline-block; }
+
+.cf-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(90deg, var(--accent), rgba(0,174,255,0.8));
+  color: white;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+}
+
+.cf-file-btn svg { width: 14px; height: 14px; display: block; }
+
+.cf-textarea { min-height: 110px; resize: vertical; }
+
+.cf-video-preview {
+  width: 100%;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.04), rgba(0,0,0,0.02));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.cf-video-preview video {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.cf-play-overlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 56px;
+  height: 56px;
+  background: rgba(0,0,0,0.45);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.cf-play-overlay svg { width: 20px; height: 20px; display: block; }
+
+.cf-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.cf-btn {
+  background: var(--accent);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: none;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .create-food-root { padding: 22px; }
+  .cf-title { font-size: 22px; }
+}
