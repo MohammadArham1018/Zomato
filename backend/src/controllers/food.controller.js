@@ -77,7 +77,7 @@ if(isAlreadySaved){
 
 const save = await saveModel.create({user: user._id, food: foodId});
 
-await foodModel.findByIdAndUpdate(foodId, {$inc: {saveCount: +1}})
+await foodModel.findByIdAndUpdate(foodId, {$inc: {saveCount: 1}})
 
 res.status(201).json({message: "Food saved successfully", save});
 
