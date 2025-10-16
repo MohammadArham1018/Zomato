@@ -73,11 +73,25 @@ if(isAlreadySaved){
     await saveModel.deleteOne({user: user._id, food: foodId});
     return res.status(200).json({message: "Food unsaved successfully"});
 }
+ await foodModel.findByIdAndUpdate(foodId, {$inc: {saveCount: -1}})
 
 const save = await saveModel.create({user: user._id, food: foodId});
+
+await foodModel.findByIdAndUpdate(foodId, {$inc: {saveCount: +1}})
 
 res.status(201).json({message: "Food saved successfully", save});
 
 }
 
-module.exports = { createFood ,getFoodItems ,likeFood,saveFood};
+async function getSaveFood(req,res){
+
+    const user = req.user;
+
+    const savedFoods = await saveModel.find({user: user._id}).populate('food');
+
+    if(!savedFoods || savedFoods.length === 0){
+        return res.status(404).json({message: "No saved items found"});
+    }
+    res.status(200).json({message: "Saved items fetched successfully", savedFoods});
+}
+module.exports = { createFood ,getFoodItems ,likeFood,saveFood, getSaveFood};

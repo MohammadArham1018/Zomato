@@ -13,26 +13,7 @@ import {
   FaRegComment,
 } from "react-icons/fa";
 
-// const sampleVideos = [
-//   {
-//     id: 1,
-//     src: 'https://ik.imagekit.io/jml6p5rz9/98bdbaea-79fc-49fe-91aa-13c6bb16511f_IbTvSo4d1',
-//     description: 'Delicious biryani from our partner — long description trimmed to two lines in UI.',
-//     storeUrl: '#',
-//   },
-//   {
-//     id: 2,
-//     src: 'https://ik.imagekit.io/jml6p5rz9/98bdbaea-79fc-49fe-91aa-13c6bb16511f_IbTvSo4d1',
-//     description: 'Fresh sushi rolls available now. Order for pickup or delivery.',
-//     storeUrl: '#',
-//   },
-//   {
-//     id: 3,
-//     src: 'https://ik.imagekit.io/jml6p5rz9/98bdbaea-79fc-49fe-91aa-13c6bb16511f_IbTvSo4d1',
-//     description: 'Iced coffee with chocolate drizzle and a hint of sea salt.',
-//     storeUrl: '#',
-//   },
-// ]
+
 
 const Home = () => {
   const containerRef = useRef(null);
@@ -77,18 +58,72 @@ const Home = () => {
     axios
       .get("http://localhost:3000/api/food", { withCredentials: true })
       .then((response) => {
+        
+        
         setVideos(response.data.foodItems);
       });
   }, []);
 
+  async function likeVideo(item)
+  {
+    const response = await axios.post('http://localhost:3000/api/food/like',{foodId: item._id}, {withCredentials:true});
+
+   if( response.data.like)
+   {
+    
+    setVideos((prev)=>
+      prev.map((v)=>
+      (
+        v._id===item._id ?
+        
+           {...v, likeCount: v.likeCount +1} : v))
+    
+    )}
+    else{
+      
+        setVideos((prev)=>
+      prev.map((v)=>
+      (
+        v._id===item._id ?
+        
+           {...v, likeCount: v.likeCount -1} : v))
+    
+    )
+    }
+  }
+
+  async function saveVideo(item)
+  {
+const response = await axios.post('http://localhost:3000/api/food/save',{foodId: item._id}, {withCredentials:true});
+if(response.data.save)
+{
+  
+  setVideos((prev)=>
+      prev.map((v)=>
+      (
+        v._id===item._id ?
+        { ...v, saveCount: (v.saveCount || 0) +1} : v))
+      )
+}
+else{
+  
+    setVideos((prev)=>
+      prev.map((v)=>
+      (
+        v._id===item._id ?
+        { ...v, saveCount: (v.saveCount || 0) -1} : v))
+      )
+}
+  }
+
   return (
     <>
       <div className="reels-container" ref={containerRef}>
-        {videos.map((v) => (
-          <div className="reel-item" key={v._id}>
+        {videos.map((item) => (
+          <div className="reel-item" key={item._id}>
             <video
               className="reel-video"
-              src={v.video}
+              src={item.video}
               playsInline
               webkit-playsinline="true"
               loop
@@ -96,12 +131,12 @@ const Home = () => {
             />
 
             <div className="reel-overlay">
-              <div className="reel-description" title={v.description}>
-                {v.description}
+              <div className="reel-description" title={item.description}>
+                {item.description}
               </div>
               <Link
                 className="visit-store-btn"
-                to={"/food-partner/" + v.foodPartner}
+                to={"/food-partner/" + item.foodPartner}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -111,24 +146,24 @@ const Home = () => {
 
             <div className="reel-actions">
               <div className="action-item">
-                <button className="action-btn like" aria-label="like">
+                <button onClick={()=>likeVideo(item)} className="action-btn like" aria-label="like">
                   <FaRegHeart />
                 </button>
-                <div className="action-count">{v.likes || 0}</div>
+                <div className="action-count">{item.likeCount || 0}</div>
               </div>
 
               <div className="action-item">
                 <button className="action-btn comment" aria-label="comment">
                   <FaRegComment />
                 </button>
-                <div className="action-count">{v.comments || 0}</div>
+                <div className="action-count">{item.comments || 0}</div>
               </div>
 
               <div className="action-item">
-                <button className="action-btn save" aria-label="save">
+                <button onClick={()=> saveVideo(item)} className="action-btn save" aria-label="save">
                   <FaRegBookmark />
                 </button>
-                <div className="action-count">{v.saves || 0}</div>
+                <div className="action-count">{item.saveCount || 0}</div>
               </div>
             </div>
           </div>
