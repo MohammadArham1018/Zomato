@@ -24,16 +24,22 @@ const Reels = ({ fetchUrl, initialVideos = [] }) => {
         if (response.data.foodItems) {
           setVideos(response.data.foodItems);
         } else if (response.data.savedFoods) {
-          const savedFoods = response.data.savedFoods.map((item) => ({
-            _id: item.food._id,
-            video: item.food.video,
-            description: item.food.description,
-            likeCount: item.food.likeCount,
-            saveCount: item.food.saveCount || item.food.savesCount || 0,
-            comments: item.food.commentsCount || 0,
-            foodPartner: item.food.foodPartner,
-          }));
-          setVideos(savedFoods);
+          const savedFoods = response.data.savedFoods.map((item) => {
+            // support different shapes: video may be a string URL or an object returned by the storage service
+            const rawVideo = item && item.food ? item.food.video : undefined;
+            const videoUrl = typeof rawVideo === "string" ? rawVideo : rawVideo?.url || "";
+
+            return {
+              _id: item.food?._id,
+              video: videoUrl,
+              description: item.food?.description,
+              likeCount: item.food?.likeCount,
+              saveCount: item.food?.saveCount || item.food?.savesCount || 0,
+              comments: item.food?.commentsCount || 0,
+              foodPartner: item.food?.foodPartner,
+            };
+          });
+          setVideos(savedFoods.filter((v) => v._id));
         } else if (Array.isArray(response.data)) {
           setVideos(response.data);
         } else if (response.data) {
@@ -113,8 +119,9 @@ const Reels = ({ fetchUrl, initialVideos = [] }) => {
           prev.map((v) => (v._id === item._id ? { ...v, saveCount: (v.saveCount || 0) + 1 } : v))
         );
       } else {
+        // fixed typo: _1d -> _id
         setVideos((prev) =>
-          prev.map((v) => (v._1d === item._id ? { ...v, saveCount: (v.saveCount || 1) - 1 } : v))
+          prev.map((v) => (v._id === item._id ? { ...v, saveCount: (v.saveCount || 1) - 1 } : v))
         );
       }
     } catch (err) {
@@ -134,6 +141,24 @@ const Reels = ({ fetchUrl, initialVideos = [] }) => {
             webkit-playsinline="true"
             loop
             preload="metadata"
+            onError={async (e) => {
+              // If the video fails to load (CORS or hosted url issues), try fetching as a blob and use an object URL as a fallback.
+              try {
+                const url = item.video;
+                if (!url) return;
+                const resp = await fetch(url, { mode: 'cors' });
+                if (!resp.ok) return;
+                const blob = await resp.blob();
+                const objUrl = URL.createObjectURL(blob);
+                e.target.src = objUrl;
+                // attempt to play the video after replacing src
+                e.target.muted = true;
+                const p = e.target.play();
+                if (p && p.catch) p.catch(() => {});
+              } catch (err) {
+                // leave black poster if fetch fails
+              }
+            }}
           />
 
           <div className="reel-overlay">

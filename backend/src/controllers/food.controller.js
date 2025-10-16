@@ -69,11 +69,20 @@ const user = req.user;
 
 const isAlreadySaved = await saveModel.findOne({user: user._id, food: foodId});
 
-if(isAlreadySaved){
-    await saveModel.deleteOne({user: user._id, food: foodId});
-    return res.status(200).json({message: "Food unsaved successfully"});
-}
- await foodModel.findByIdAndUpdate(foodId, {$inc: {saveCount: -1}})
+if (isAlreadySaved) {
+        await saveModel.deleteOne({
+            user: user._id,
+            food: foodId
+        })
+
+        await foodModel.findByIdAndUpdate(foodId, {
+            $inc: { savesCount: -1 }
+        })
+
+        return res.status(200).json({
+            message: "Food unsaved successfully"
+        })
+    }
 
 const save = await saveModel.create({user: user._id, food: foodId});
 
